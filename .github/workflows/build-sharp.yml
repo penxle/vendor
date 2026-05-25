@@ -15,7 +15,7 @@ on:
 jobs:
   build:
     name: Build (${{ matrix.target }})
-    runs-on: linux-arm64-4vcpu
+    runs-on: arc-p-8x
     container:
       image: ${{ matrix.container }}
     strategy:
