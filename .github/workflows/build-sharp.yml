@@ -208,9 +208,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="sharp/v${{ inputs.sharp_version }}"
-          gh release create "$TAG" \
-            --repo "${{ github.repository }}" \
-            --title "sharp v${{ inputs.sharp_version }}" \
-            --notes "Sharp v${{ inputs.sharp_version }} with libvips v${{ inputs.vips_version }}" \
-            artifacts/sharp-al2023.tar.xz \
-            artifacts/sharp-debian.tar.xz
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              --repo "${{ github.repository }}" \
+              --clobber \
+              artifacts/sharp-al2023.tar.xz \
+              artifacts/sharp-debian.tar.xz
+          else
+            gh release create "$TAG" \
+              --repo "${{ github.repository }}" \
+              --title "sharp v${{ inputs.sharp_version }}" \
+              --notes "Sharp v${{ inputs.sharp_version }} with libvips v${{ inputs.vips_version }}" \
+              artifacts/sharp-al2023.tar.xz \
+              artifacts/sharp-debian.tar.xz
+          fi
