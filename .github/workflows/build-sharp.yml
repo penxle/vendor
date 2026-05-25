@@ -176,7 +176,12 @@ jobs:
           cp -r node_modules artifacts/
           cp -r /opt/libvips/lib artifacts/
           ldd artifacts/lib/libvips.so
-          ldd artifacts/lib/libvips.so | grep '=>' | grep -v 'not found' | awk '{print $3}' | xargs -I {} cp {} artifacts/lib/
+          ldd artifacts/lib/libvips.so | grep '=>' | grep -v 'not found' | awk '{print $3}' | while read -r so; do
+            case "$(basename "$so")" in
+              libc.so.*|libm.so.*|libdl.so.*|libpthread.so.*|librt.so.*|libresolv.so.*|libnsl.so.*|libutil.so.*|libcrypt.so.*|libgcc_s.so.*|libstdc++.so.*|ld-linux*.so.*|ld.so.*) ;;
+              *) cp "$so" artifacts/lib/ ;;
+            esac
+          done
           tar cJvf sharp-${{ matrix.target }}.tar.xz -C artifacts/ .
 
       - name: Upload artifact
