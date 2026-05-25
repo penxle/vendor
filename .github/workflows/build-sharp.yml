@@ -10,7 +10,7 @@ on:
       vips_version:
         description: 'libvips version'
         required: true
-        default: '8.18.0'
+        default: '8.18.2'
 
 jobs:
   build:
@@ -26,7 +26,7 @@ jobs:
             ld_library_path: /usr/local/lib:/usr/local/lib64
             pkg_config_path: /usr/local/lib/pkgconfig:/usr/local/lib64/pkgconfig
             install_cmd: |
-              curl -fsSL https://rpm.nodesource.com/setup_22.x | bash -
+              curl -fsSL https://rpm.nodesource.com/setup_26.x | bash -
               dnf group install -y "Development Tools"
               dnf install -y \
                 clang \
@@ -43,13 +43,13 @@ jobs:
                 nasm \
                 nodejs
           - target: debian
-            container: debian:12-slim
+            container: debian:13-slim
             ld_library_path: /usr/local/lib:/usr/local/lib64:/usr/local/lib/aarch64-linux-gnu
             pkg_config_path: /usr/local/lib/pkgconfig:/usr/local/lib64/pkgconfig:/usr/local/lib/aarch64-linux-gnu/pkgconfig
             install_cmd: |
               apt-get update
               apt-get install -y curl ca-certificates gnupg
-              curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+              curl -fsSL https://deb.nodesource.com/setup_26.x | bash -
               apt-get install -y \
                 build-essential \
                 clang \
@@ -72,12 +72,12 @@ jobs:
       VIPS_VERSION: ${{ inputs.vips_version }}
       MOZJPEG_VERSION: 4.1.1
       SPNG_VERSION: 0.7.4
-      CGIF_VERSION: 0.5.0
-      DE265_VERSION: 1.0.16
-      X265_VERSION: 4.1
-      AOM_VERSION: 3.13.1
-      HEIF_VERSION: 1.20.2
-      FFTW_VERSION: 3.3.10
+      CGIF_VERSION: 0.5.3
+      DE265_VERSION: 1.0.19
+      X265_VERSION: 4.2
+      AOM_VERSION: 3.14.0
+      HEIF_VERSION: 1.22.1
+      FFTW_VERSION: 3.3.11
       CC: clang
       CXX: clang++
       LD_LIBRARY_PATH: ${{ matrix.ld_library_path }}
