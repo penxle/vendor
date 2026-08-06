@@ -34,7 +34,8 @@ jobs:
           cd libwebp-${LIBWEBP_VERSION}
           ./configure --disable-shared --enable-static --enable-libwebpdemux
           make -j$(nproc)
-          gcc -O2 -o ../webp-anim-frames examples/webp-anim-frames.c \
+          mkdir ../artifacts
+          gcc -O2 -o ../artifacts/webp-anim-frames examples/webp-anim-frames.c \
             -Isrc \
             imageio/.libs/libimageio_util.a imageio/.libs/libimageenc.a \
             src/demux/.libs/libwebpdemux.a src/.libs/libwebp.a sharpyuv/.libs/libsharpyuv.a \
@@ -42,9 +43,20 @@ jobs:
             /usr/lib/$(gcc -print-multiarch)/libz.a \
             -lm -lpthread
           cd ..
-          ldd webp-anim-frames || true
-          ./webp-anim-frames || true
-          tar cJvf webp-anim-frames-debian.tar.xz webp-anim-frames
+          ldd artifacts/webp-anim-frames || true
+
+      - name: Smoke test
+        run: |
+          libwebp-${LIBWEBP_VERSION}/examples/dwebp libwebp-${LIBWEBP_VERSION}/examples/test.webp -o f1.png
+          libwebp-${LIBWEBP_VERSION}/examples/dwebp libwebp-${LIBWEBP_VERSION}/examples/test.webp -flip -o f2.png
+          libwebp-${LIBWEBP_VERSION}/examples/img2webp -d 40 f1.png -d 40 f2.png -o anim.webp
+          mkdir frames
+          artifacts/webp-anim-frames anim.webp frames | tee timestamps.txt
+          test "$(ls frames | wc -l)" -eq 2
+          test "$(wc -l < timestamps.txt)" -eq 2
+
+      - name: Package
+        run: tar cJvf webp-anim-frames-debian.tar.xz -C artifacts webp-anim-frames
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
